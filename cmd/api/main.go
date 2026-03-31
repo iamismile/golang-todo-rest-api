@@ -1,17 +1,35 @@
 package main
 
-import "github.com/gin-gonic/gin"
+import (
+	"log"
+
+	"github.com/gin-gonic/gin"
+	"github.com/iamismile/golang-todo-rest-api/internal/config"
+	"github.com/iamismile/golang-todo-rest-api/internal/database"
+)
 
 func main() {
-	var router *gin.Engine = gin.Default()
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatal("Failed to load configuration:", err)
+	}
+
+	pool, err := database.Connect(cfg.DatabaseURL)
+	if err != nil {
+		log.Fatal("Failed to connect to database:", err)
+	}
+	defer pool.Close()
+
+	router := gin.Default()
 	router.SetTrustedProxies(nil)
 
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(200, gin.H{
-			"message": "Todo API is running!",
-			"status":  "success",
+			"message":  "Todo API is running!",
+			"status":   "success",
+			"database": "connected",
 		})
 	})
 
-	router.Run(":3000")
+	router.Run(":" + cfg.Port)
 }
