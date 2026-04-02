@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/iamismile/golang-todo-rest-api/internal/config"
 	"github.com/iamismile/golang-todo-rest-api/internal/database"
+	"github.com/iamismile/golang-todo-rest-api/internal/handlers"
 )
 
 func main() {
@@ -30,6 +31,8 @@ func main() {
 			"database": "connected",
 		})
 	})
+
+	router.POST("/todos", handlers.CreateTodoHandler(pool))
 
 	router.Run(":" + cfg.Port)
 }
